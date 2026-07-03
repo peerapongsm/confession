@@ -1,5 +1,18 @@
 import type { Metadata } from "next";
+import { Trirong } from "next/font/google";
 import "./globals.css";
+
+// Self-hosted at build time by next/font — the woff2 files are fetched once
+// during `next build` and bundled locally; no runtime request to Google
+// Fonts ever happens, so this doesn't touch the zero-storage/network
+// invariant. Used only for the afterglow consolation line.
+const trirong = Trirong({
+  subsets: ["thai", "latin"],
+  weight: ["300", "400"],
+  style: ["italic"],
+  variable: "--font-trirong",
+  display: "swap",
+});
 
 export const metadata: Metadata = {
   title: "สารภาพกับความว่างเปล่า",
@@ -9,7 +22,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="th">
+    <html lang="th" className={trirong.variable}>
       <head>
         <script
           defer

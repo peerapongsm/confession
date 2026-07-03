@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useReducer, useRef, useState } from "react";
+import { useEffect, useReducer, useRef, useState, type SVGProps } from "react";
 import { useRouter } from "next/navigation";
 import { initialRitualState, ritualReducer, type ReleaseMethod } from "@/lib/ritual";
 import { detectCrisis } from "@/lib/crisis";
@@ -12,10 +12,53 @@ import ReleaseCanvas from "@/components/ReleaseCanvas";
 const CRISIS_DEBOUNCE_MS = 400;
 const AFTERGLOW_SILENCE_MS = 2600;
 
-const RELEASE_METHODS: { method: ReleaseMethod; label: string }[] = [
-  { method: "burn", label: "เผา" },
-  { method: "krathong", label: "ลอยกระทง" },
-  { method: "wind", label: "ปล่อยกับลม" },
+// Hand-drawn line-art icons for the three release rituals. Deliberately
+// quiet and small — the Thai label is the visible affordance, revealed on
+// hover/focus, so the icon alone doesn't need to shout.
+function FlameIcon(props: SVGProps<SVGSVGElement>) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.3" {...props}>
+      <path
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        d="M12 21c-3.6 0-6-2.3-6-5.6 0-2.6 1.6-4 2.4-6.4.5-1.5.3-3 .3-3s2 1 2.6 3c.4-1.6-.2-3.6-.9-5 2.6 1 4.6 3.3 4.6 6.4 0 1-.3 1.8-.3 1.8.9-.5 1.5-1.5 1.7-2.4.9 1.4 1.6 3 1.6 5.1 0 3.3-2.4 6.1-6 6.1Z"
+      />
+    </svg>
+  );
+}
+
+function KrathongIcon(props: SVGProps<SVGSVGElement>) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.3" {...props}>
+      <path
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        d="M4 15.5c1.6 1.4 4.8 2.2 8 2.2s6.4-.8 8-2.2M4 15.5c0-1.8 3.6-3.2 8-3.2s8 1.4 8 3.2M4 15.5 3 18h18l-1-2.5"
+      />
+      <path strokeLinecap="round" d="M12 12.3V8.4" />
+      <path
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        d="M12 4.5c1 .9 1 2.2 0 3.1-1-.9-1-2.2 0-3.1Z"
+      />
+    </svg>
+  );
+}
+
+function WindIcon(props: SVGProps<SVGSVGElement>) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.3" {...props}>
+      <path strokeLinecap="round" d="M3 9h11a2.5 2.5 0 1 0-2.3-3.5" />
+      <path strokeLinecap="round" d="M3 13.5h14.5a2.5 2.5 0 1 1-2.3 3.5" />
+      <path strokeLinecap="round" d="M3 18h8" />
+    </svg>
+  );
+}
+
+const RELEASE_METHODS: { method: ReleaseMethod; label: string; Icon: (props: SVGProps<SVGSVGElement>) => React.JSX.Element }[] = [
+  { method: "burn", label: "เผา", Icon: FlameIcon },
+  { method: "krathong", label: "ลอยกระทง", Icon: KrathongIcon },
+  { method: "wind", label: "ปล่อยกับลม", Icon: WindIcon },
 ];
 
 export default function Home() {
@@ -85,14 +128,15 @@ export default function Home() {
             />
             {state.phase === "typing" && state.text.trim().length > 0 && (
               <div className="release-methods">
-                {RELEASE_METHODS.map(({ method, label }) => (
+                {RELEASE_METHODS.map(({ method, label, Icon }) => (
                   <button
                     key={method}
                     type="button"
-                    className="btn btn-primary"
+                    className="btn-ritual"
                     onClick={() => dispatch({ type: "RELEASE", method })}
                   >
-                    {label}
+                    <Icon className="btn-ritual-icon" aria-hidden="true" />
+                    <span className="btn-ritual-label">{label}</span>
                   </button>
                 ))}
               </div>

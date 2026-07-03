@@ -1,11 +1,14 @@
 :root {
-  --bg-deep: #05060f;
+  --bg-deep: #030309;
   --bg-panel: rgba(255, 255, 255, 0.04);
   --ink: #e8e9f3;
   --ink-dim: #9497b3;
   --accent: #7c8cff;
   --accent-soft: rgba(124, 140, 255, 0.16);
   --ember: #ff8a5c;
+  --ember-hush: rgba(255, 138, 92, 0.62);
+  --paper: rgba(255, 250, 240, 0.09);
+  --paper-lit: rgba(255, 250, 240, 0.15);
   --crisis: #ff6b6b;
   --crisis-soft: rgba(255, 107, 107, 0.14);
   --radius: 14px;
@@ -23,7 +26,10 @@ body {
 }
 
 body {
-  background: radial-gradient(ellipse at 50% -10%, #131a3a 0%, var(--bg-deep) 55%) fixed;
+  background:
+    radial-gradient(70% 34% at 50% 100%, rgba(255, 158, 110, 0.11), transparent 72%),
+    radial-gradient(ellipse at 50% -10%, #10152e 0%, var(--bg-deep) 55%);
+  background-attachment: fixed;
   color: var(--ink);
   font-family: "Noto Sans Thai", "Segoe UI", system-ui, -apple-system, sans-serif;
   -webkit-font-smoothing: antialiased;
@@ -32,43 +38,51 @@ body {
   overflow-x: hidden;
 }
 
-/* Starfield: three layered, repeating radial-gradient dot patterns.
-   Pure CSS, no canvas, no JS needed for the ambient sky. */
+/* Starfield: a handful of repeating radial-gradient dots, drifting very
+   slowly sideways in addition to the twinkle fade. Pure CSS, no canvas. */
 .night-sky {
   position: fixed;
-  inset: 0;
+  inset: -4% -4%;
   z-index: 0;
   pointer-events: none;
   background-image:
-    radial-gradient(1.4px 1.4px at 10% 20%, #ffffff 100%, transparent 0),
-    radial-gradient(1px 1px at 30% 65%, #ffffff 100%, transparent 0),
-    radial-gradient(1.6px 1.6px at 55% 15%, #ffffff 100%, transparent 0),
-    radial-gradient(1px 1px at 70% 80%, #ffffff 100%, transparent 0),
-    radial-gradient(1.2px 1.2px at 85% 35%, #ffffff 100%, transparent 0),
-    radial-gradient(1px 1px at 92% 60%, #ffffff 100%, transparent 0),
-    radial-gradient(1.3px 1.3px at 20% 90%, #ffffff 100%, transparent 0),
-    radial-gradient(1px 1px at 45% 45%, #ffffff 100%, transparent 0),
-    radial-gradient(1.5px 1.5px at 65% 55%, #ffffff 100%, transparent 0),
-    radial-gradient(1px 1px at 5% 55%, #ffffff 100%, transparent 0);
+    radial-gradient(1.3px 1.3px at 12% 22%, #ffffff 100%, transparent 0),
+    radial-gradient(1px 1px at 33% 68%, #ffffff 100%, transparent 0),
+    radial-gradient(1.5px 1.5px at 58% 16%, #ffffff 100%, transparent 0),
+    radial-gradient(1px 1px at 78% 78%, #ffffff 100%, transparent 0),
+    radial-gradient(1.2px 1.2px at 88% 38%, #ffffff 100%, transparent 0),
+    radial-gradient(1px 1px at 22% 88%, #ffffff 100%, transparent 0);
   background-repeat: repeat;
   background-size: 100% 100%;
-  opacity: 0.55;
-  animation: twinkle 6s ease-in-out infinite alternate;
+  opacity: 0.5;
+  animation:
+    twinkle 7s ease-in-out infinite alternate,
+    drift 160s ease-in-out infinite alternate;
 }
 
 @keyframes twinkle {
   from {
-    opacity: 0.35;
+    opacity: 0.3;
   }
   to {
-    opacity: 0.7;
+    opacity: 0.62;
+  }
+}
+
+@keyframes drift {
+  from {
+    transform: translate(0, 0);
+  }
+  to {
+    transform: translate(-1.5%, 1%);
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .night-sky {
-    animation: none;
-    opacity: 0.5;
+    /* Drift is real motion and is dropped; the twinkle opacity fade is kept
+       since fades remain allowed under reduced motion. */
+    animation: twinkle 7s ease-in-out infinite alternate;
   }
 }
 
@@ -93,27 +107,40 @@ body {
   text-align: center;
 }
 
+/* The textarea reads as a floating sheet of translucent paper: a soft
+   near-white wash over the void, edges lit faintly, brightening on focus. */
 .confession-textarea {
   width: 100%;
   min-height: 180px;
   resize: vertical;
-  background: var(--bg-panel);
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: linear-gradient(180deg, var(--paper), rgba(255, 250, 240, 0.02));
+  border: 1px solid rgba(255, 255, 255, 0.08);
   border-radius: var(--radius);
   color: var(--ink);
   font-size: 17px;
-  line-height: 1.6;
-  padding: 16px;
+  line-height: 1.7;
+  padding: 18px;
   font-family: inherit;
+  box-shadow:
+    0 24px 48px -28px rgba(0, 0, 0, 0.65),
+    inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  transition: box-shadow 0.5s ease, border-color 0.5s ease, background 0.5s ease;
 }
 
 .confession-textarea::placeholder {
-  color: var(--ink-dim);
+  color: rgba(148, 151, 179, 0.4);
+  font-style: italic;
 }
 
 .confession-textarea:focus {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
+  outline: none;
+  border-color: rgba(124, 140, 255, 0.45);
+  background: linear-gradient(180deg, var(--paper-lit), rgba(255, 250, 240, 0.04));
+  box-shadow:
+    0 0 0 1px rgba(124, 140, 255, 0.3),
+    0 0 42px 6px rgba(124, 140, 255, 0.24),
+    0 24px 54px -26px rgba(0, 0, 0, 0.7),
+    inset 0 1px 0 rgba(255, 255, 255, 0.09);
 }
 
 /* Buttons: house rule — always a styled <button>, never a bare link. */
@@ -167,8 +194,63 @@ body {
 .release-methods {
   display: flex;
   flex-wrap: wrap;
-  gap: 12px;
+  gap: 22px;
   justify-content: center;
+}
+
+/* Small, quiet icon buttons — the ritual choice itself stays understated;
+   the Thai label surfaces only on hover/focus, but stays in the a11y tree
+   (opacity, not display/visibility) so it's always announced. */
+.btn-ritual {
+  position: relative;
+  appearance: none;
+  width: 52px;
+  height: 52px;
+  padding: 0;
+  border-radius: 999px;
+  background: var(--bg-panel);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  color: var(--ink-dim);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: color 0.3s ease, border-color 0.3s ease, background 0.3s ease, transform 0.15s ease;
+}
+
+.btn-ritual:hover,
+.btn-ritual:focus-visible {
+  color: var(--ink);
+  border-color: rgba(124, 140, 255, 0.4);
+  background: var(--accent-soft);
+  transform: translateY(-1px);
+}
+
+.btn-ritual:active {
+  transform: translateY(0);
+}
+
+.btn-ritual-icon {
+  width: 22px;
+  height: 22px;
+}
+
+.btn-ritual-label {
+  position: absolute;
+  bottom: calc(100% + 8px);
+  left: 50%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  font-size: 12px;
+  color: var(--ink-dim);
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  pointer-events: none;
+}
+
+.btn-ritual:hover .btn-ritual-label,
+.btn-ritual:focus-visible .btn-ritual-label {
+  opacity: 1;
 }
 
 .crisis-banner {
@@ -228,15 +310,15 @@ body {
   z-index: 15;
   padding: 8px 12px;
   text-align: center;
-  font-size: 12px;
-  color: var(--ink-dim);
+  font-size: 11px;
+  color: var(--ember-hush);
   background: rgba(5, 6, 15, 0.85);
   backdrop-filter: blur(6px);
-  border-top: 1px solid rgba(255, 255, 255, 0.06);
+  border-top: 1px solid rgba(255, 138, 92, 0.08);
 }
 
 .footer-1323 strong {
-  color: var(--ink);
+  color: var(--ember);
 }
 
 .release-canvas {
@@ -252,15 +334,23 @@ body {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 22px;
+  gap: 28px;
 }
 
+/* The typographic hero of the whole app: the one line the user actually
+   reads after releasing something. Trirong italic, self-hosted via
+   next/font (fetched at build time only — no runtime request). */
 .afterglow-line {
-  font-size: 18px;
-  line-height: 1.7;
+  font-family: var(--font-trirong), "Trirong", serif;
+  font-style: italic;
+  font-weight: 400;
+  font-size: clamp(24px, 6vw, 32px);
+  line-height: 1.65;
+  max-width: 22ch;
   color: var(--ink);
+  text-shadow: 0 0 28px rgba(124, 140, 255, 0.18);
   opacity: 0;
-  animation: fade-in 0.8s ease forwards;
+  animation: fade-in 2.4s ease-out forwards;
 }
 
 @keyframes fade-in {
@@ -269,10 +359,11 @@ body {
   }
 }
 
+/* Pure opacity fade — no translation — so it stays allowed under
+   reduced motion; only the timing shortens. */
 @media (prefers-reduced-motion: reduce) {
   .afterglow-line {
-    animation: none;
-    opacity: 1;
+    animation-duration: 0.6s;
   }
 }
 
